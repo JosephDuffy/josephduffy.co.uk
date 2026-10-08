@@ -19,7 +19,7 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
 
     public var head: some HTML {
         meta(.charset(.utf8))
-        meta(.name(.viewport), .content("width=device-width, initial-scale=1"))
+        meta(.name(.viewport), .content("width=device-width, initial-scale=1, viewport-fit=cover"))
         link(.rel(.stylesheet), .href("/styles/global.css"))
         link(.rel(.icon), .href("/favicon.ico"))
     }
@@ -43,7 +43,7 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
                 a(.href("/yetii")) { "Yetii Ltd." }
                 a(.href("/bio")) { "Bio" }
             }
-            div(.class("copyright")) {
+            p(.class("copyright")) {
                 "© Joseph Duffy. Blog posts published under "
                 a(.href("https://creativecommons.org/licenses/by/4.0/")) { "CC-BY-4.0" }
                 ", unless otherwise specified."
