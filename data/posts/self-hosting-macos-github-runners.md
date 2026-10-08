@@ -61,6 +61,7 @@ To automate adding the runners Tartelet requires an app to be created and instal
       <ul>
         <li>Repository: Administration (Read and Write)</li>
         <li>Repository: Metadata (Read-only)</li>
+      </ul>
     </td>
   </tr>
   <tr>
@@ -70,6 +71,7 @@ To automate adding the runners Tartelet requires an app to be created and instal
     <td>
       <ul>
         <li>Organization: Self-hosted runners (Read and write)</li>
+      </ul>
     </td>
   </tr>
 </table>
