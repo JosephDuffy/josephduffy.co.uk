@@ -36,6 +36,9 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
             content
         }
         footer(.id("footer")) {
+            p(.class("disclaimer")) {
+                "Joseph can make mistakes. Check important info."
+            }
             nav {
                 a(.href("/contact")) { "Contact" }
                 a(.href("/projects")) { "Projects" }
