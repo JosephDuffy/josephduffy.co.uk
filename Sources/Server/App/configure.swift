@@ -12,6 +12,14 @@ public func configure(_ app: Application) async throws {
     } else {
         URL(string: "http://localhost:8080/")!
     }
+    let siteMetadata = SiteMetadata(
+        baseURL: websiteURL,
+        buildDate: #buildTimeDate(),
+        buildCommit: BuildCommit(
+            hash: BuildMetadata.gitCommit,
+            isDirty: BuildMetadata.isDirty,
+        ),
+    )
     let renderer = MarkdownRenderer()
     let cacheBlogPosts = app.environment != .development
     let contentRepository = BlogPostsService(
@@ -32,6 +40,7 @@ public func configure(_ app: Application) async throws {
 
     try routes(
         app,
+        siteMetadata: siteMetadata,
         contentRepository: contentRepository,
         feedService: feedService,
     )

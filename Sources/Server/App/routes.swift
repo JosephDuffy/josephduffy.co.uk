@@ -3,13 +3,14 @@ import VaporElementary
 
 func routes(
     _ app: Application,
+    siteMetadata: SiteMetadata,
     contentRepository: ContentRepository,
     feedService: FeedService,
 ) throws {
     app.get { _ async in
         let posts = await contentRepository.posts()
         return HTMLResponse {
-            SitePage(title: "Joseph Duffy") {
+            SitePage(title: "Joseph Duffy", siteMetadata: siteMetadata) {
                 HomeView(posts: Array(posts.prefix(5)))
             }
         }
@@ -18,7 +19,7 @@ func routes(
     app.get("posts") { _ async in
         let posts = await contentRepository.posts()
         return HTMLResponse {
-            SitePage(title: "Posts") {
+            SitePage(title: "Posts", siteMetadata: siteMetadata) {
                 PostsIndexView(posts: posts)
             }
         }
@@ -31,7 +32,7 @@ func routes(
             throw Abort(.notFound)
         }
         return HTMLResponse {
-            SitePage(title: post.title) {
+            SitePage(title: post.title, siteMetadata: siteMetadata) {
                 PostDetailView(post: post)
             }
         }

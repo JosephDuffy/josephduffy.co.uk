@@ -6,14 +6,21 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
 
     public let lang = "en-GB"
 
+    private let siteMetadata: SiteMetadata
+
     private let content: Content
 
-    public init(title: String, @HTMLBuilder content: () -> Content) {
+    public init(
+        title: String,
+        siteMetadata: SiteMetadata,
+        @HTMLBuilder content: () -> Content
+    ) {
         if let environment = try? Environment.detect(), environment == .development {
             self.title = "Dev: \(title)"
         } else {
             self.title = title
         }
+        self.siteMetadata = siteMetadata
         self.content = content()
     }
 
@@ -51,7 +58,12 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
                 a(.href("https://creativecommons.org/licenses/by/4.0/")) { "CC-BY-4.0" }
                 ", unless otherwise specified."
             }
-            // TODO: Add commit details
+            p(.class("metdata")) {
+                "Build date: \(siteMetadata.buildDate). Commit \(siteMetadata.buildCommit.hash)"
+                if siteMetadata.buildCommit.isDirty {
+                    " (dirty)"
+                }
+            }
         }
     }
 }

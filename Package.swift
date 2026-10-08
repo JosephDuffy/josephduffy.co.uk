@@ -1,4 +1,5 @@
 // swift-tools-version: 6.3
+import CompilerPluginSupport
 import PackageDescription
 
 let package = Package(
@@ -29,6 +30,7 @@ let package = Package(
             .upToNextMinor(from: "0.4.0")
         ),
         .package(url: "https://github.com/okooo5km/FSWatcher.git", from: "0.3.0"),
+        .package(url: "https://github.com/swiftlang/swift-syntax", "600.0.0"..<"604.0.0"),
     ],
     targets: [
         .target(
@@ -39,12 +41,16 @@ let package = Package(
                 .product(name: "Elementary", package: "Elementary"),
                 .product(name: "VaporElementary", package: "vapor-elementary"),
                 .product(name: "Markdown", package: "swift-markdown"),
+                "MetadataMacros",
                 .product(name: "Yams", package: "Yams"),
                 .product(name: "FeedKit", package: "FeedKit"),
                 .product(name: "XMLKit", package: "FeedKit"),
                 .product(name: "MetaCodable", package: "MetaCodable"),
                 .product(name: "UseCaseMacro", package: "UseCaseMacro"),
                 .product(name: "OrderedCollections", package: "swift-collections"),
+            ],
+            plugins: [
+                .plugin(name: "BuildMetadataPlugin"),
             ],
         ),
         .executableTarget(
@@ -58,6 +64,26 @@ let package = Package(
             dependencies: [
                 .product(name: "Subprocess", package: "swift-subprocess"),
                 .product(name: "FSWatcher", package: "FSWatcher"),
+            ],
+        ),
+        .executableTarget(
+            name: "BuildMetadataGenerator",
+        ),
+        .plugin(
+            name: "BuildMetadataPlugin",
+            capability: .buildTool,
+            dependencies: [
+                "BuildMetadataGenerator",
+            ],
+        ),
+        .macro(
+            name: "MetadataMacros",
+            dependencies: [
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
+                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
             ],
         ),
         .testTarget(
