@@ -1,3 +1,4 @@
+import Elementary
 import Vapor
 import VaporElementary
 
@@ -7,6 +8,16 @@ func routes(
     contentRepository: ContentRepository,
     feedService: FeedService,
 ) throws {
+    app.get("404") { _ in
+        return HTMLResponse {
+            SitePage(title: "Joseph Duffy", siteMetadata: siteMetadata) {
+                p {
+                    "404 Not Found"
+                }
+            }
+        }
+    }
+
     app.get { _ async in
         let posts = await contentRepository.posts()
         return HTMLResponse {
