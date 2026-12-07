@@ -59,6 +59,13 @@ struct WatcherService {
             output: .standardOutput,
             error: .standardError,
         )
-        print("Debug result", debugResult)
+        switch debugResult.terminationStatus {
+        case .exited(0):
+            print("Debug script executed successfully")
+        case .exited(let code):
+            print("Debug failed with exit code", code)
+        case .signaled(let code):
+            print("Debug failed with signal", code)
+        }
     }
 }
