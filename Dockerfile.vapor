@@ -18,6 +18,7 @@ RUN swift package resolve --force-resolved-versions
 
 COPY Sources ./Sources
 COPY Tests ./Tests
+COPY Plugins ./Plugins
 COPY data ./data
 COPY public ./public
 
