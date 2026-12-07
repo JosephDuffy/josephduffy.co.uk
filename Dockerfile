@@ -1,7 +1,7 @@
 # syntax=docker.io/docker/dockerfile:1
 # Based on the example Docker setup: https://github.com/vercel/next.js/tree/canary/examples/with-docker
 
-FROM node:22.17.0-alpine AS base
+FROM node:22.23.4-alpine AS base
 
 # Install dependencies only when needed
 FROM base AS deps
