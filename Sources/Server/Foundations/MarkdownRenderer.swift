@@ -16,6 +16,7 @@ public struct MarkdownRenderer: Sendable {
         }
         let modifiedDocument = document
             .replacingYouTubeInlinesWithHTMLEmbeds()
+            .replacingAbbreviations()
             .escapingHTML()
         // TODO: Rewrite inline attributes that match playgrounds to produce HTML
         // TODO: Rewrite footnotes. Add `<section>` at the end. Link back to source. Use id based on slug + footnote link from Markdown.
@@ -27,6 +28,10 @@ public struct MarkdownRenderer: Sendable {
 extension Markup {
     func replacingYouTubeInlinesWithHTMLEmbeds() -> Markup {
         YouTubeEmbedRewriter.rewrite(self)
+    }
+
+    func replacingAbbreviations() -> Markup {
+        AbbreviationRewriter.rewrite(self)
     }
 
     func escapingHTML() -> Markup {
@@ -174,6 +179,35 @@ public struct YouTubeEmbedRewriter: MarkupRewriter {
 private struct YouTubeInlineAttributes: Decodable {
     let youtube: URL
     let aspectRatio: String?
+}
+
+public struct AbbreviationRewriter: MarkupRewriter {
+    static func rewrite(_ markup: Markup) -> Markup {
+        var rewriter = Self()
+        return rewriter.visit(markup) ?? markup
+    }
+
+    public mutating func visitInlineAttributes(_ attributes: InlineAttributes) -> Markup? {
+        let decoder = JSONDecoder()
+        decoder.allowsJSON5 = true
+        decoder.assumesTopLevelDictionary = true
+        let decodedAttributes = try? decoder.decode(
+            AbbreviationInlineAttributes.self,
+            from: Data(attributes.attributes.utf8)
+        )
+        guard let decodedAttributes else {
+            return defaultVisit(attributes)
+        }
+
+        let shortening = (attributes.child(at: 0) as? Text)?.string ?? ""
+        return HTMLBlock("""
+            <abbr title="\(decodedAttributes.abbreviation)">\(shortening)</abbr>
+        """)
+    }
+}
+
+private struct AbbreviationInlineAttributes: Decodable {
+    let abbreviation: String
 }
 
 private struct MarkupURLRewriter: MarkupRewriter {
