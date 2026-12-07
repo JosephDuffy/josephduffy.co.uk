@@ -24,7 +24,10 @@ COPY public ./public
 
 RUN mkdir /staging
 
+ARG GIT_COMMIT
+ARG GIT_DIRTY=false
 RUN --mount=type=cache,id=swift-build-${TARGETARCH},target=/build/.build,sharing=locked \
+    : "${GIT_COMMIT:?Pass --build-arg GIT_COMMIT}" && \
     swift build \
         -c release \
         --product Runner \

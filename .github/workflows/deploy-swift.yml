@@ -39,6 +39,8 @@ jobs:
           context: .
           file: Dockerfile.vapor
           platforms: linux/amd64
+          build-args: |
+            GIT_COMMIT=${{ github.sha }}
           outputs: |
             type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
           labels: |
@@ -88,6 +90,8 @@ jobs:
           context: .
           file: Dockerfile.vapor
           platforms: linux/arm64
+          build-args: |
+            GIT_COMMIT=${{ github.sha }}
           outputs: |
             type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
           labels: |

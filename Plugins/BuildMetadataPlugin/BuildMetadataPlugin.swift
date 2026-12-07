@@ -15,6 +15,13 @@ struct BuildMetadataPlugin: BuildToolPlugin {
             .appending(path: "BuildMetadata.generated.swift")
 
         let generator = try context.tool(named: "BuildMetadataGenerator")
+        let environment = ProcessInfo.processInfo.environment
+        let commit = environment["GIT_COMMIT"]
+        let isDirty = environment["GIT_DIRTY"]
+        var arguments = [context.package.directoryURL.path(), outputURL.path()]
+        if commit != nil || isDirty != nil {
+            arguments += [commit ?? "", isDirty ?? ""]
+        }
 
         return [
             // Cannot be a prebuild command because they need to run before the other targets in the
@@ -24,10 +31,7 @@ struct BuildMetadataPlugin: BuildToolPlugin {
             .buildCommand(
                 displayName: "Generating build metadata",
                 executable: generator.url,
-                arguments: [
-                    context.package.directoryURL.path(),
-                    outputURL.path(),
-                ],
+                arguments: arguments,
                 inputFiles: target.sourceFiles.map(\.url),
                 outputFiles: [
                     outputURL,
