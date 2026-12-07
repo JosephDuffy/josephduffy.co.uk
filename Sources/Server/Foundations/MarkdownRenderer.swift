@@ -225,48 +225,47 @@ public struct YouTubeEmbedRewriter: MarkupRewriter {
         return rewriter.visit(markup) ?? markup
     }
 
-    public func visitInlineAttributes(_ attributes: InlineAttributes) -> Markup? {
-        do {
-            let decoder = JSONDecoder()
-            decoder.allowsJSON5 = true
-            decoder.assumesTopLevelDictionary = true
-            let decodedAttributes = try decoder.decode(
-                YouTubeInlineAttributes.self,
-                from: Data(attributes.attributes.utf8)
-            )
-            guard let url = embedURL(for: decodedAttributes.youtube) else {
-                return attributes
-            }
-            let aspectRatio = decodedAttributes.aspectRatio ?? "16:9"
-            let title = (attributes.child(at: 0) as? Text).map { "\($0.string) on YouTube" } ?? "YouTube video player"
+    public mutating func visitInlineAttributes(_ attributes: InlineAttributes) -> Markup? {
+        let decoder = JSONDecoder()
+        decoder.allowsJSON5 = true
+        decoder.assumesTopLevelDictionary = true
+        let decodedAttributes = try? decoder.decode(
+            YouTubeInlineAttributes.self,
+            from: Data(attributes.attributes.utf8)
+        )
+        guard let decodedAttributes else {
+            return defaultVisit(attributes)
+        }
+        guard let url = embedURL(for: decodedAttributes.youtube) else {
+            print("Failed to get YouTube embed URL for \(decodedAttributes.youtube)")
+            return defaultVisit(attributes)
+        }
+        let aspectRatio = decodedAttributes.aspectRatio ?? "16:9"
+        let title = (attributes.child(at: 0) as? Text).map { "\($0.string) on YouTube" } ?? "YouTube video player"
 
-            let width: Int
-            let height: Int
-            var classes = ["youtube-embed"]
+        let width: Int
+        let height: Int
+        var classes = ["youtube-embed"]
 
-            switch aspectRatio {
-            case "16:9":
-                width = 560
-                height = 315
-                classes.append("aspect-ratio-16-9")
-            case "4:3":
-                width = 560
-                height = 420
-                classes.append("aspect-ratio-4-3")
-            default:
-                print("Unsupported aspect ratio: \(aspectRatio). Defaulting to 16:9.")
-                width = 560
-                height = 315
-                classes.append("aspect-ratio-16-9")
-            }
+        switch aspectRatio {
+        case "16:9":
+            width = 560
+            height = 315
+            classes.append("aspect-ratio-16-9")
+        case "4:3":
+            width = 560
+            height = 420
+            classes.append("aspect-ratio-4-3")
+        default:
+            print("Unsupported aspect ratio: \(aspectRatio). Defaulting to 16:9.")
+            width = 560
+            height = 315
+            classes.append("aspect-ratio-16-9")
+        }
 
-            return HTMLBlock("""
+        return HTMLBlock("""
                 <iframe class="\(classes.joined(separator: " "))" width="\(width)" height="\(height)" src="\(url.absoluteString)" title="\(title)" allow="fullscreen"></iframe>
                 """)
-        } catch {
-            print(error)
-            return attributes
-        }
     }
 
     private func embedURL(for url: URL) -> URL? {
