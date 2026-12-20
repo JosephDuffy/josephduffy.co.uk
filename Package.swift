@@ -1,11 +1,11 @@
-// swift-tools-version: 6.3
+// swift-tools-version: 6.4
 import CompilerPluginSupport
 import PackageDescription
 
 let package = Package(
     name: "JosephDuffyWebsite",
     platforms: [
-        .macOS(.v26),
+        .macOS(.v27),
     ],
     products: [
         .library(name: "Server", targets: ["Server"]),
@@ -23,14 +23,15 @@ let package = Package(
         .package(url: "https://github.com/JosephDuffy/FeedKit.git", branch: "main"),
         .package(url: "https://github.com/apple/swift-algorithms.git", from: "1.2.0"),
         .package(url: "https://github.com/SwiftyLab/MetaCodable.git", from: "1.6.0"),
-        .package(url: "https://github.com/JosephDuffy/UseCaseMacro.git", branch: "main"),
+        .package(url: "https://github.com/JosephDuffy/UseCaseMacro.git", from: "0.1.0"),
         .package(url: "https://github.com/apple/swift-collections.git", from: "1.6.0"),
         .package(
             url: "https://github.com/swiftlang/swift-subprocess.git",
             .upToNextMinor(from: "0.4.0")
         ),
         .package(url: "https://github.com/okooo5km/FSWatcher.git", from: "0.3.0"),
-        .package(url: "https://github.com/swiftlang/swift-syntax", "600.0.0"..<"604.0.0"),
+        .package(url: "https://github.com/swiftlang/swift-syntax", "600.0.0"..<"700.0.0"),
+        .package(url: "https://github.com/swiftlang/swift-serialization.git", from: "0.1.1"),
     ],
     targets: [
         .target(
@@ -48,7 +49,9 @@ let package = Package(
                 .product(name: "MetaCodable", package: "MetaCodable"),
                 .product(name: "UseCaseMacro", package: "UseCaseMacro"),
                 .product(name: "OrderedCollections", package: "swift-collections"),
+                .product(name: "Serialization", package: "swift-serialization"),
             ],
+            swiftSettings: [.enableExperimentalFeature("Lifetimes")],
             plugins: [
                 .plugin(name: "BuildMetadataPlugin"),
             ],

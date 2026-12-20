@@ -27,27 +27,8 @@ func routes(
         }
     }
 
-    app.get("posts") { _ async in
-        let posts = await contentRepository.posts()
-        return HTMLResponse {
-            SitePage(title: "Posts", siteMetadata: siteMetadata) {
-                PostsIndexView(posts: posts)
-            }
-        }
-    }
-
-    app.get("posts", ":slug") { request async throws in
-        guard let slug = request.parameters.get("slug"),
-              let post = await contentRepository.post(slug: slug)
-        else {
-            throw Abort(.notFound)
-        }
-        return HTMLResponse {
-            SitePage(title: post.title, siteMetadata: siteMetadata) {
-                PostDetailView(post: post)
-            }
-        }
-    }
+    let blogController = BlogController(siteMetadata: siteMetadata, blogPostsService: contentRepository)
+    try app.register(collection: blogController)
 
     app.get("rss.xml") { _ async throws in
         let posts = await contentRepository.posts()
@@ -72,4 +53,10 @@ func routes(
         response.body = .init(string: try feedService.json(posts: posts))
         return response
     }
+
+    let sitemapController = SitemapController(
+        baseURL: siteMetadata.baseURL,
+        pathProviders: [blogController],
+    )
+    try app.register(collection: sitemapController)
 }
