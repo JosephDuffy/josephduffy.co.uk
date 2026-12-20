@@ -1,5 +1,5 @@
 {
-  "originHash" : "83a78cb7c3a0434cf7b20ef8bd91e5ec5a39c18889efcccac8ae6e0cb59d4796",
+  "originHash" : "6ca134eb428284e924dc67f7560dd17fe8df7f61ede661bc6c3ed0dfbf1f0183",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -40,10 +40,10 @@
     {
       "identity" : "feedkit",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/JosephDuffy/FeedKit.git",
+      "location" : "https://github.com/nmdias/FeedKit.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "94e15875da32fb679154920a6ca61b74b3c062bd"
+        "revision" : "02a67fe6cba6aade0d430bb4d9956ed9104988ec",
+        "version" : "10.10.4"
       }
     },
     {

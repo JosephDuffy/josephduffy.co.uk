@@ -18,9 +18,7 @@ let package = Package(
         .package(url: "https://github.com/vapor-community/vapor-elementary.git", from: "0.2.2"),
         .package(url: "https://github.com/swiftlang/swift-markdown.git", from: "0.8.0"),
         .package(url: "https://github.com/jpsim/Yams.git", from: "6.2.2"),
-//        .package(url: "https://github.com/nmdias/FeedKit.git", from: "10.4.0"),
-        // Encodes items in a channel after all other elements.
-        .package(url: "https://github.com/JosephDuffy/FeedKit.git", branch: "main"),
+        .package(url: "https://github.com/nmdias/FeedKit.git", from: "10.5.0"),
         .package(url: "https://github.com/apple/swift-algorithms.git", from: "1.2.0"),
         .package(url: "https://github.com/SwiftyLab/MetaCodable.git", from: "1.6.0"),
         .package(url: "https://github.com/JosephDuffy/UseCaseMacro.git", from: "0.1.0"),
