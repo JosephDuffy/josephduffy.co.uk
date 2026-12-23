@@ -77,15 +77,16 @@ struct XMLSerializer: Sendable {
         }
 
         func openElement(_ name: UTF8Span) {
-            bytes.append(0x3C)
+            bytes.append(Character.lessThan)
             bytes.append(name.span.bytes)
-            bytes.append(0x3E)
+            bytes.append(Character.greaterThan)
         }
 
         func closeElement(_ name: UTF8Span) {
-            append("</")
+            bytes.append(Character.lessThan)
+            bytes.append(Character.forwardSlash)
             bytes.append(name.span.bytes)
-            bytes.append(0x3E)
+            bytes.append(Character.greaterThan)
         }
 
         func appendEscaped(
@@ -275,4 +276,10 @@ struct XMLSerializer: Sendable {
         mutating func serialize(_ bytes: RawSpan) { switch self {} }
         consuming func finish() { switch self {} }
     }
+}
+
+enum Character {
+    static let greaterThan: UInt8 = 0x3E
+    static let lessThan: UInt8 = 0x3C
+    static let forwardSlash: UInt8 = 0x2F
 }
