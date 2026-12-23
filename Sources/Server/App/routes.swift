@@ -8,15 +8,6 @@ func routes(
     contentRepository: ContentRepository,
     feedService: FeedService,
 ) throws {
-    app.get("404") { _ in
-        return HTMLResponse {
-            SitePage(title: "Joseph Duffy", siteMetadata: siteMetadata) {
-                p {
-                    "404 Not Found"
-                }
-            }
-        }
-    }
 
     let homeController = HomeController(siteMetadata: siteMetadata, blogPostsService: contentRepository)
     try app.register(collection: homeController)

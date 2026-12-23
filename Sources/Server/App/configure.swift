@@ -1,9 +1,6 @@
 import Vapor
 
 public func configure(_ app: Application) async throws {
-    // TODO: Remove default error handlers, which just return JSON, and handle them by returning an actual page.
-//    app.middleware = .init()
-
     let rootURL = URL(fileURLWithPath: app.directory.workingDirectory, isDirectory: true)
     app.middleware.use(FileMiddleware(publicDirectory: app.directory.publicDirectory))
 
@@ -37,6 +34,7 @@ public func configure(_ app: Application) async throws {
             _ = await contentRepository.posts()
         }
     }
+    app.middleware.use(CustomErrorMiddleware(siteMetadata: siteMetadata))
 
     try routes(
         app,
