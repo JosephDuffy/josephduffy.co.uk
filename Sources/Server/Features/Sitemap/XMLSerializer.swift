@@ -80,6 +80,7 @@ struct XMLSerializer: Sendable {
             bytes.append(Character.lessThan)
             bytes.append(name.span.bytes)
             bytes.append(Character.greaterThan)
+            bytes.append(Character.newline)
         }
 
         func closeElement(_ name: UTF8Span) {
@@ -87,6 +88,7 @@ struct XMLSerializer: Sendable {
             bytes.append(Character.forwardSlash)
             bytes.append(name.span.bytes)
             bytes.append(Character.greaterThan)
+            bytes.append(Character.newline)
         }
 
         func appendEscaped(
@@ -279,6 +281,7 @@ struct XMLSerializer: Sendable {
 }
 
 enum Character {
+    static let newline: UInt8 = 0x0A
     static let greaterThan: UInt8 = 0x3E
     static let lessThan: UInt8 = 0x3C
     static let forwardSlash: UInt8 = 0x2F
