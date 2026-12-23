@@ -12,14 +12,23 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
 
     public init(
         title: String,
+        omitTitleSuffix: Bool = false,
         siteMetadata: SiteMetadata,
         @HTMLBuilder content: () -> Content
     ) {
+        let baseTitle: String
         if let environment = try? Environment.detect(), environment == .development {
-            self.title = "Dev: \(title)"
+            baseTitle = "Dev: \(title)"
         } else {
-            self.title = title
+            baseTitle = title
         }
+
+        if omitTitleSuffix {
+            self.title = baseTitle
+        } else {
+            self.title = "\(baseTitle) - Joseph Duffy"
+        }
+
         self.siteMetadata = siteMetadata
         self.content = content()
     }

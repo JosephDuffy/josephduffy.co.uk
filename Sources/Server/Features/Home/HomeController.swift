@@ -23,7 +23,7 @@ public struct HomeController: RouteCollection, Sendable, StaticPathsProvider {
     func index(request: Request) async -> HTMLResponse {
         let posts = await blogPostsService.posts()
         return HTMLResponse {
-            SitePage(title: "Joseph Duffy", siteMetadata: siteMetadata) {
+            SitePage(title: "Joseph Duffy", omitTitleSuffix: true, siteMetadata: siteMetadata) {
                 HomeView(posts: Array(posts.prefix(5)))
             }
         }
