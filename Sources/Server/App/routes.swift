@@ -18,14 +18,8 @@ func routes(
         }
     }
 
-    app.get { _ async in
-        let posts = await contentRepository.posts()
-        return HTMLResponse {
-            SitePage(title: "Joseph Duffy", siteMetadata: siteMetadata) {
-                HomeView(posts: Array(posts.prefix(5)))
-            }
-        }
-    }
+    let homeController = HomeController(siteMetadata: siteMetadata, blogPostsService: contentRepository)
+    try app.register(collection: homeController)
 
     let blogController = BlogController(siteMetadata: siteMetadata, blogPostsService: contentRepository)
     try app.register(collection: blogController)
@@ -56,7 +50,10 @@ func routes(
 
     let sitemapController = SitemapController(
         baseURL: siteMetadata.baseURL,
-        pathProviders: [blogController],
+        pathProviders: [
+            homeController,
+            blogController,
+        ],
     )
     try app.register(collection: sitemapController)
 }
