@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Based on https://github.com/vapor/template/blob/main/Dockerfile
 
-FROM swift:6.4.3 AS build
+FROM swift:6.4.3-bookworm AS build
 
 ARG TARGETARCH
 
