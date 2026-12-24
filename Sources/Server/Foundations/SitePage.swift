@@ -7,6 +7,7 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
     public let lang = "en-GB"
 
     private let metaDescription: String?
+    private let robots: String?
 
     private let siteMetadata: SiteMetadata
 
@@ -16,6 +17,7 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
         title: String,
         omitTitleSuffix: Bool = false,
         metaDescription: String? = nil,
+        robots: String? = nil,
         siteMetadata: SiteMetadata,
         @HTMLBuilder content: () -> Content
     ) {
@@ -33,6 +35,7 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
         }
 
         self.metaDescription = metaDescription
+        self.robots = robots
         self.siteMetadata = siteMetadata
         self.content = content()
     }
@@ -42,6 +45,9 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
         meta(.name(.viewport), .content("width=device-width, initial-scale=1, viewport-fit=cover"))
         if let metaDescription {
             meta(.name(.description), .content(metaDescription))
+        }
+        if let robots {
+            meta(.name("robots"), .content(robots))
         }
         link(.rel(.stylesheet), .href("/styles/global.css"))
         link(.rel(.icon), .href("/favicon.ico"))

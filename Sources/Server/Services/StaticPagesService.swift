@@ -151,6 +151,7 @@ public actor StaticPagesService {
                 slug: slug,
                 title: metadata.title ?? firstHeadingOneText ?? titleByFileName,
                 metaDescription: metadata.description,
+                robots: metadata.robots,
                 hasHeadingOne: firstHeadingOneText != nil,
                 contentMarkdown: contentMarkdown,
                 contentHTML: contents,

@@ -19,7 +19,7 @@ public struct StaticPagesController: RouteCollection, Sendable, StaticPathsProvi
         var paths: [String] = []
 
         let pages = await staticPagesService.pages()
-        for page in pages where !page.draft {
+        for page in pages where !page.draft && page.allowsIndexing {
             paths.append(page.slug)
         }
 
@@ -51,6 +51,7 @@ public struct StaticPagesController: RouteCollection, Sendable, StaticPathsProvi
                 SitePage(
                     title: page.title,
                     metaDescription: page.metaDescription,
+                    robots: page.robots,
                     siteMetadata: siteMetadata,
                 ) {
                     if !page.hasHeadingOne {
