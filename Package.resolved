@@ -1,5 +1,5 @@
 {
-  "originHash" : "6ca134eb428284e924dc67f7560dd17fe8df7f61ede661bc6c3ed0dfbf1f0183",
+  "originHash" : "c23f895210eb374754243cc3fa6938a0d5fbd5f9da8fd535855e61f0b90937b2",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -26,6 +26,15 @@
       "state" : {
         "revision" : "32ad16dfc7677b927b225595ed18f3debb32f577",
         "version" : "4.16.0"
+      }
+    },
+    {
+      "identity" : "datemacro",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/JosephDuffy/DateMacro.git",
+      "state" : {
+        "revision" : "40ab1238f4c23b69589b20a63c4157d3d62e6b9f",
+        "version" : "0.2.0"
       }
     },
     {

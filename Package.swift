@@ -22,6 +22,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-algorithms.git", from: "1.2.0"),
         .package(url: "https://github.com/SwiftyLab/MetaCodable.git", from: "1.6.0"),
         .package(url: "https://github.com/JosephDuffy/UseCaseMacro.git", from: "0.1.0"),
+        .package(url: "https://github.com/JosephDuffy/DateMacro.git", from: "0.2.0"),
         .package(url: "https://github.com/apple/swift-collections.git", from: "1.6.0"),
         .package(
             url: "https://github.com/swiftlang/swift-subprocess.git",
@@ -46,6 +47,7 @@ let package = Package(
                 .product(name: "XMLKit", package: "FeedKit"),
                 .product(name: "MetaCodable", package: "MetaCodable"),
                 .product(name: "UseCaseMacro", package: "UseCaseMacro"),
+                .product(name: "DateMacro", package: "DateMacro"),
                 .product(name: "OrderedCollections", package: "swift-collections"),
                 .product(name: "Serialization", package: "swift-serialization"),
             ],
