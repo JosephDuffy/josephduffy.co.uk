@@ -8,13 +8,13 @@ enum Runner {
         try LoggingSystem.bootstrap(from: &environment)
         let app = try await Application.make(environment)
 
-        #if Xcode
-        let projectRoot = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        app.directory = DirectoryConfiguration(workingDirectory: projectRoot.path())
-        #endif
+        if Environment.get("WEBSITE_USE_SOURCE_ROOT") == "1" {
+            let projectRoot = URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+            app.directory = DirectoryConfiguration(workingDirectory: projectRoot.path())
+        }
 
         app.directory.publicDirectory = app.directory.workingDirectory + "public/"
         do {
