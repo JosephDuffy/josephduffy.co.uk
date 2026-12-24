@@ -19,6 +19,9 @@ func routes(
     let blogFeedsController = BlogFeedsController(baseURL: siteMetadata.baseURL, blogPostsService: contentRepository)
     try app.register(collection: blogFeedsController)
 
+    let appsController = AppsController(siteMetadata: siteMetadata)
+    try app.register(collection: appsController)
+
     let staticPagesController = StaticPagesController(siteMetadata: siteMetadata, staticPagesService: staticPagesService)
     try app.register(collection: staticPagesController)
 
@@ -27,6 +30,7 @@ func routes(
         pathProviders: [
             homeController,
             blogController,
+            appsController,
             staticPagesController,
         ],
     )

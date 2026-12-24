@@ -8,6 +8,8 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
 
     private let metaDescription: String?
     private let robots: String?
+    private let canonicalURL: String?
+    private let appStoreBanner: String?
 
     private let siteMetadata: SiteMetadata
 
@@ -18,6 +20,8 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
         omitTitleSuffix: Bool = false,
         metaDescription: String? = nil,
         robots: String? = nil,
+        canonicalURL: String? = nil,
+        appStoreBanner: String? = nil,
         siteMetadata: SiteMetadata,
         @HTMLBuilder content: () -> Content
     ) {
@@ -36,6 +40,8 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
 
         self.metaDescription = metaDescription
         self.robots = robots
+        self.canonicalURL = canonicalURL
+        self.appStoreBanner = appStoreBanner
         self.siteMetadata = siteMetadata
         self.content = content()
     }
@@ -49,6 +55,12 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
         if let robots {
             meta(.name("robots"), .content(robots))
         }
+        if let canonicalURL {
+            link(.rel("canonical"), .href(canonicalURL))
+        }
+        if let appStoreBanner {
+            meta(.name("apple-itunes-app"), .content(appStoreBanner))
+        }
         link(.rel(.stylesheet), .href("/styles/global.css"))
         link(.rel(.icon), .href("/favicon.ico"))
     }
@@ -59,6 +71,7 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
             nav {
                 a(.href("/")) { "Home" }
                 a(.href("/posts")) { "Blog Posts" }
+                a(.href("/apps")) { "Apps" }
             }
         }
         main(.id("main")) {
