@@ -1,5 +1,7 @@
 ---
 last-modified: 2026-12-23T15:39:11-0800
+description: >-
+  Yetii Ltd. is a private limited company used to publish iOS apps created by Joseph Duffy
 ---
 
 # Yetii Ltd.
