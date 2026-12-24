@@ -150,6 +150,7 @@ public actor StaticPagesService {
             return StaticPage(
                 slug: slug,
                 title: metadata.title ?? firstHeadingOneText ?? titleByFileName,
+                metaDescription: metadata.description,
                 hasHeadingOne: firstHeadingOneText != nil,
                 contentMarkdown: contentMarkdown,
                 contentHTML: contents,
@@ -162,6 +163,7 @@ public actor StaticPagesService {
             return StaticPage(
                 slug: slug,
                 title: firstHeadingOneText ?? titleByFileName,
+                metaDescription: nil,
                 hasHeadingOne: firstHeadingOneText != nil,
                 contentMarkdown: contentMarkdown,
                 contentHTML: contents,

@@ -48,7 +48,11 @@ public struct StaticPagesController: RouteCollection, Sendable, StaticPathsProvi
             return response
         } else {
             let htmlResponse = HTMLResponse {
-                SitePage(title: page.title, siteMetadata: siteMetadata) {
+                SitePage(
+                    title: page.title,
+                    metaDescription: page.metaDescription,
+                    siteMetadata: siteMetadata,
+                ) {
                     if !page.hasHeadingOne {
                         h1 { page.title }
                     }

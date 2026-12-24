@@ -4,6 +4,7 @@ import Foundation
 public struct StaticPage: Equatable, Sendable {
     public let slug: String
     public let title: String
+    public let metaDescription: String?
     public let hasHeadingOne: Bool
     public let originalMarkdown: String
     public let contentHTML: String
@@ -27,6 +28,7 @@ public struct StaticPage: Equatable, Sendable {
     public init(
         slug: String,
         title: String,
+        metaDescription: String?,
         hasHeadingOne: Bool,
         contentMarkdown: String,
         contentHTML: String,
@@ -36,6 +38,7 @@ public struct StaticPage: Equatable, Sendable {
     ) {
         self.slug = slug
         self.title = title
+        self.metaDescription = metaDescription
         self.hasHeadingOne = hasHeadingOne
         self.originalMarkdown = contentMarkdown
         self.contentHTML = contentHTML
@@ -48,18 +51,21 @@ public struct StaticPage: Equatable, Sendable {
 @ConformDecodable
 public struct StaticPageFrontmatter: Equatable, Sendable {
     public var title: String?
+    public var description: String?
     public var date: Date?
     public var updateDate: Date?
     @Default(ifMissing: false)
     public var draft: Bool
 
     public init(
-        title: String,
-        date: Date,
+        title: String?,
+        description: String?,
+        date: Date?,
         updateDate: Date? = nil,
         draft: Bool = false,
     ) {
         self.title = title
+        self.description = description
         self.date = date
         self.updateDate = updateDate
         self.draft = draft

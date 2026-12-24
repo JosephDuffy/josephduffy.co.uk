@@ -6,6 +6,8 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
 
     public let lang = "en-GB"
 
+    private let metaDescription: String?
+
     private let siteMetadata: SiteMetadata
 
     private let content: Content
@@ -13,6 +15,7 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
     public init(
         title: String,
         omitTitleSuffix: Bool = false,
+        metaDescription: String? = nil,
         siteMetadata: SiteMetadata,
         @HTMLBuilder content: () -> Content
     ) {
@@ -29,6 +32,7 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
             self.title = "\(baseTitle) - Joseph Duffy"
         }
 
+        self.metaDescription = metaDescription
         self.siteMetadata = siteMetadata
         self.content = content()
     }
@@ -36,6 +40,9 @@ public struct SitePage<Content: HTML & Sendable>: HTMLDocument, Sendable {
     public var head: some HTML {
         meta(.charset(.utf8))
         meta(.name(.viewport), .content("width=device-width, initial-scale=1, viewport-fit=cover"))
+        if let metaDescription {
+            meta(.name(.description), .content(metaDescription))
+        }
         link(.rel(.stylesheet), .href("/styles/global.css"))
         link(.rel(.icon), .href("/favicon.ico"))
     }
