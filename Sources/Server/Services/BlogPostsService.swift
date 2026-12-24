@@ -6,7 +6,7 @@ import Yams
 @UseCase
 public struct URLsProviderUseCase: Sendable {
     /// Loads and returns the URLs this use case provides.
-    public func callAsFunction() -> [URL]
+    public func callAsFunction() -> ([URL], relativeTo: URL)
 }
 
 extension URLsProviderUseCase {
@@ -18,15 +18,16 @@ extension URLsProviderUseCase {
                 includingPropertiesForKeys: nil,
                 options: [.skipsHiddenFiles]
             ) else {
-                return []
+                return ([], rootDirectory)
             }
 
-            return directoryEnumerator.compactMap { item -> URL? in
+            let urls = directoryEnumerator.compactMap { item -> URL? in
                 guard let url = item as? URL, url.pathExtension == "md" else {
                     return nil
                 }
                 return url
             }
+            return (urls, rootDirectory)
         }
     }
 }
@@ -68,7 +69,7 @@ public actor BlogPostsService {
         if cachePosts {
             return await getPosts()[slug]
         } else {
-            for postURL in loadPostURLs() {
+            for postURL in loadPostURLs().0 {
                 let postSlug = self.slug(from: postURL)
                 if slug == postSlug {
                     return try? loadPost(at: postURL)
@@ -94,7 +95,7 @@ public actor BlogPostsService {
             let postURLs = loadPostURLs()
 
             return await withTaskGroup(of: BlogPost?.self) { [weak self] taskGroup in
-                for postURL in postURLs {
+                for postURL in postURLs.0 {
                     taskGroup.addTask {
                         try? self?.loadPost(at: postURL)
                     }
@@ -154,15 +155,21 @@ public actor BlogPostsService {
         let metadata = metadataDTO.asBlogPostMetadata()
 
         let slug = slug(from: url)
-        let excerptSeparator = "<!-- more -->"
+        let excerptSeparator = "\n<!-- more -->\n"
         let excerptMarkdown = contentMarkdown.components(separatedBy: excerptSeparator).first
         let excerpt = contentMarkdown.contains(excerptSeparator) ? excerptMarkdown : nil
+
+        let originalMarkdown = contentMarkdown.replacingOccurrences(of: excerptSeparator, with: "")
+        let (mainContent, headingOneContents) = markdownRenderer.render(originalMarkdown, baseURL: baseURL)
+        let (excerptContent, _) = excerpt.map { markdownRenderer.render($0, baseURL: baseURL) } ?? (nil, nil)
 
         return BlogPost(
             slug: slug,
             title: metadata.title,
-            contentHTML: markdownRenderer.render(contentMarkdown.replacingOccurrences(of: excerptSeparator, with: ""), baseURL: baseURL),
-            excerptHTML: excerpt.map { markdownRenderer.render($0, baseURL: baseURL) },
+            hasHeadingOne: headingOneContents != nil,
+            originalMarkdown: originalMarkdown,
+            contentHTML: mainContent,
+            excerptHTML: excerptContent,
             publishDate: metadata.date,
             updateDate: metadata.updateDate,
             draft: metadata.draft,
@@ -180,7 +187,7 @@ public actor BlogPostsService {
         }
 
         let frontmatter = String(splits[0])
-        let contentMarkdown = String(splits[1])
+        let contentMarkdown = String(splits[1].drop(while: { $0.isNewline || $0.isWhitespace }))
 
         return (frontmatter, contentMarkdown)
     }

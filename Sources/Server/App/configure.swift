@@ -17,29 +17,46 @@ public func configure(_ app: Application) async throws {
             isDirty: BuildMetadata.isDirty,
         ),
     )
-    let renderer = MarkdownRenderer()
-    let cacheBlogPosts = app.environment != .development
+    let markdownRenderer = MarkdownRenderer()
+    let cacheStaticPages = app.environment != .development
+
     let contentRepository = BlogPostsService(
         postURLsUseCase: .blogPosts(in: rootURL.appendingPathComponent("data/posts", isDirectory: true)),
-        markdownRenderer: renderer,
-        cachePosts: cacheBlogPosts,
+        markdownRenderer: markdownRenderer,
+        cachePosts: cacheStaticPages,
         includeDrafts: app.environment == .development,
         baseURL: websiteURL,
     )
     let feedService = FeedService(websiteURL: websiteURL)
 
-    if cacheBlogPosts {
+    if cacheStaticPages {
         Task {
             // Warm the cache for the posts.
             _ = await contentRepository.posts()
         }
     }
+
+    let staticPagesService = StaticPagesService(
+        pageURLsUseCase: .staticPages(in: rootURL.appendingPathComponent("data/pages", isDirectory: true)),
+        markdownRenderer: markdownRenderer,
+        cachePages: cacheStaticPages,
+        includeDrafts: app.environment == .development,
+    )
+
+    if cacheStaticPages {
+        Task {
+            // Warm the cache for the pages.
+            _ = await staticPagesService.pages()
+        }
+    }
+
     app.middleware.use(CustomErrorMiddleware(siteMetadata: siteMetadata))
 
     try routes(
         app,
         siteMetadata: siteMetadata,
         contentRepository: contentRepository,
+        staticPagesService: staticPagesService,
         feedService: feedService,
     )
 }

@@ -2,13 +2,13 @@ import Foundation
 import Markdown
 
 public struct MarkdownRenderer: Sendable {
-    public static func render(_ markdown: String, baseURL: URL? = nil) -> String {
+    public static func render(_ markdown: String, baseURL: URL? = nil) -> (contents: String, firstHeadingOneText: String?) {
         MarkdownRenderer().render(markdown, baseURL: baseURL)
     }
 
     public init() {}
 
-    public func render(_ markdown: String, baseURL: URL? = nil) -> String {
+    public func render(_ markdown: String, baseURL: URL? = nil) -> (contents: String, firstHeadingOneText: String?) {
         var document: Markup = Document(parsing: markdown)
         print(document.debugDescription())
         if let baseURL {
@@ -21,7 +21,21 @@ public struct MarkdownRenderer: Sendable {
             .escapingHTML()
         // TODO: Rewrite inline attributes that match playgrounds to produce HTML
 
-        return HTMLFormatter.format(modifiedDocument, options: .parseAsides)
+        var headingOne: Heading?
+        var stack = Array(document.children)
+
+        while !stack.isEmpty {
+            let node = stack.removeFirst()
+            if let heading = node as? Heading, heading.level == 1 {
+                headingOne = heading
+                break
+            }
+
+            stack.append(contentsOf: node.children)
+        }
+
+        let contents = HTMLFormatter.format(modifiedDocument, options: .parseAsides)
+        return (contents, headingOne?.plainText)
     }
 }
 

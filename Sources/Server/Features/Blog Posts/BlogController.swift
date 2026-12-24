@@ -38,17 +38,34 @@ public struct BlogController: RouteCollection, Sendable, StaticPathsProvider {
         }
     }
 
-    func post(request: Request) async throws -> HTMLResponse {
-        guard
-            let slug = request.parameters.get("slug"),
-            let post = await blogPostsService.post(slug: slug)
-        else {
+    func post(request: Request) async throws -> Response {
+        guard var slug = request.parameters.get("slug") else {
             throw Abort(.notFound)
         }
-        return HTMLResponse {
-            SitePage(title: post.title, siteMetadata: siteMetadata) {
-                PostDetailView(post: post)
+
+        var requestsMarkdown = false
+
+        if slug.hasSuffix(".md") {
+            slug = String(slug.dropLast(3))
+            requestsMarkdown = true
+        }
+
+        guard let post = await blogPostsService.post(slug: slug) else {
+            throw Abort(.notFound)
+        }
+
+        if requestsMarkdown {
+            let response = Response(status: .ok)
+            response.headers.contentType = HTTPMediaType(type: "text", subType: "markdown")
+            response.body = .init(string: post.contentMarkdown)
+            return response
+        } else {
+            let htmlResponse = HTMLResponse {
+                SitePage(title: post.title, siteMetadata: siteMetadata) {
+                    PostDetailView(post: post)
+                }
             }
+            return try await htmlResponse.encodeResponse(for: request)
         }
     }
 }

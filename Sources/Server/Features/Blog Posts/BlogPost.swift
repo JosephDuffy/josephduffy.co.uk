@@ -4,6 +4,8 @@ import Foundation
 public struct BlogPost: Equatable, Sendable {
     public let slug: String
     public let title: String
+    public let hasHeadingOne: Bool
+    public let originalMarkdown: String
     public let contentHTML: String
     public let excerptHTML: String?
     public let publishDate: Date
@@ -15,9 +17,21 @@ public struct BlogPost: Equatable, Sendable {
     public let tags: [String]
     public let imageURL: String?
 
+    public var contentMarkdown: String {
+        var markdown = originalMarkdown
+
+        if !hasHeadingOne {
+            markdown = "# \(title)\n\n" + markdown
+        }
+
+        return markdown
+    }
+
     public init(
         slug: String,
         title: String,
+        hasHeadingOne: Bool,
+        originalMarkdown: String,
         contentHTML: String,
         excerptHTML: String? = nil,
         publishDate: Date,
@@ -28,6 +42,8 @@ public struct BlogPost: Equatable, Sendable {
     ) {
         self.slug = slug
         self.title = title
+        self.hasHeadingOne = hasHeadingOne
+        self.originalMarkdown = originalMarkdown
         self.contentHTML = contentHTML
         self.excerptHTML = excerptHTML
         self.publishDate = publishDate

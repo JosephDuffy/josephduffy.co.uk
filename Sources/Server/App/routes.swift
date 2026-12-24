@@ -6,6 +6,7 @@ func routes(
     _ app: Application,
     siteMetadata: SiteMetadata,
     contentRepository: ContentRepository,
+    staticPagesService: StaticPagesService,
     feedService: FeedService,
 ) throws {
 
@@ -18,11 +19,15 @@ func routes(
     let blogFeedsController = BlogFeedsController(baseURL: siteMetadata.baseURL, blogPostsService: contentRepository)
     try app.register(collection: blogFeedsController)
 
+    let staticPagesController = StaticPagesController(siteMetadata: siteMetadata, staticPagesService: staticPagesService)
+    try app.register(collection: staticPagesController)
+
     let sitemapController = SitemapController(
         baseURL: siteMetadata.baseURL,
         pathProviders: [
             homeController,
             blogController,
+            staticPagesController,
         ],
     )
     try app.register(collection: sitemapController)
